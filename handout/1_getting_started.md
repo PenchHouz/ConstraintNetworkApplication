@@ -2,7 +2,7 @@
 
 Constraint Satisfaction Problems (CSPs) are a class of problems where, unlike
 the previous search problems we considered in [Assignment
-1](https://gitlab.cecs.anu.edu.au/comp3620/2022/comp3620-2022-assignment-1),
+1](https://gitlab.cecs.anu.edu.au/comp3620/2024/comp3620-2024-assignment-1),
 states have a simple representation.
 
 CSPs determine whether a solution exists for a given constraint network. We

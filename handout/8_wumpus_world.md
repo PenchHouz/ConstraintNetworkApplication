@@ -182,7 +182,7 @@ invalid move is provided.
     - use no more than 2GB RAM,
     - generate CSP text files no larger than 10 MB (1048576 bytes) each,
     - take no longer than 5 minutes in total, that is, to generate both files and solve both of the (we will test your code on a regular machine, so if you are able to solve the Wumpus scenario in under 5 minutes you should be safe).
-3. **Commenting is not optional for this exercise.** This exercise is particularly open-ended, and for us to easily understand your code, you must put some time and work into adding well-thought-out comments that explain your approach. **5/30 marks for this exercise are reserved for good commenting**.
+3. Commenting is important for us to understand your code whenever we have questions.
 
 
 ## What To Submit
