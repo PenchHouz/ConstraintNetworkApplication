@@ -118,24 +118,26 @@ def next_variable_mrv(assignment: Assignment, gamma: CSP) -> Optional[str]:
     """
     numbers = {}
     # *** YOUR CODE HERE ***
-
-    for var in sorted(gamma.variables):
+    for var in gamma.variables:
         if var not in assignment:
-            numbers[var] = gamma.domains[var]
+            domain = gamma.domains[var].copy()
+            for ass in assignment:
+                if var in gamma.conflicts[(ass, assignment[ass])]:
+                    for conf in gamma.conflicts[(ass, assignment[ass])][var]:
+                        try:
+                            domain.remove(conf)
+                        except ValueError:
+                            continue
+            numbers[var] =domain
+    minmum = 999
+    finalv = None
+    for var in numbers:
+        if len(numbers[var]) < minmum:
+            finalv =var
+            minmum = len(numbers[var])
+    return finalv
 
-    for vars in assignment:
-        for emptys in numbers:
-            if emptys in gamma.conflicts[(vars,assignment[vars])]:
-                for conf in gamma.conflicts[(vars,assignment[vars])][emptys]:
-                    if conf in numbers[emptys]:
-                        numbers[emptys].remove(conf)
-    sorted_d = dict(sorted(numbers.items(), key=lambda item: (len(item[1]), item[0])))
-    if not sorted_d:
-        return None
-    for var in sorted_d:
-        return var
     #return numbers[maxnumber]
-
 
 
 
@@ -162,8 +164,26 @@ def next_variable_md_mrv(assignment: Assignment, gamma: CSP) -> Optional[str]:
 
     """
     # *** YOUR CODE HERE ***
-    raise NotImplementedError("Error: MD/MRV heuristic not implemented yet!")
-
+    dic = {}
+    for var in sorted(gamma.variables):
+        if var not in assignment:
+            domain = gamma.domains[var].copy()
+            neib = gamma.neighbours[var].copy()
+            for ass in assignment:
+                if ass in neib:
+                    neib.remove(ass)
+                if var in gamma.conflicts[(ass, assignment[ass])]:
+                    for conf in gamma.conflicts[(ass, assignment[ass])][var]:
+                        try:
+                            domain.remove(conf)
+                        except ValueError:
+                            continue
+            dic[var] = (neib,domain)
+    sorted_d = dict(sorted(dic.items(), key=lambda item: (-len(item[1][0]), len(item[1][1]))))
+    if not sorted_d:
+        return None
+    for i in sorted_d:
+        return i
 
 def next_variable_mrv_md(assignment: Assignment, gamma: CSP) -> Optional[str]:
     """Implement MRV heuristic, breaking ties with MD.
@@ -188,7 +208,26 @@ def next_variable_mrv_md(assignment: Assignment, gamma: CSP) -> Optional[str]:
 
     """
     # *** YOUR CODE HERE ***
-    raise NotImplementedError("Error: MRV/MD heuristic not implemented yet!")
+    dic = {}
+    for var in sorted(gamma.variables):
+        if var not in assignment:
+            domain = gamma.domains[var].copy()
+            neib = gamma.neighbours[var].copy()
+            for ass in assignment:
+                if ass in neib:
+                    neib.remove(ass)
+                if var in gamma.conflicts[(ass, assignment[ass])]:
+                    for conf in gamma.conflicts[(ass, assignment[ass])][var]:
+                        try:
+                            domain.remove(conf)
+                        except ValueError:
+                            continue
+            dic[var] = (neib, domain)
+    sorted_d = dict(sorted(dic.items(), key=lambda item: (len(item[1][1]), -len(item[1][0]))))
+    if not sorted_d:
+        return None
+    for i in sorted_d:
+        return i
 
 
 # -----------------------------------------------------------------------------
