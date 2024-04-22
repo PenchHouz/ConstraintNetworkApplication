@@ -50,7 +50,22 @@ def forward_checking(var: str, assignment: Assignment, gamma: CSP) -> Optional[P
 
     """
     # *** YOUR CODE HERE ***
-    raise NotImplementedError("Forward Checking hasn't been implemented!")
+    List = []
+    for variable in gamma.variables:
+        if variable not in assignment:
+            if variable in gamma.conflicts[(var,assignment[var])]:
+                Thisdomain = gamma.current_domains[variable].copy()
+                if len(Thisdomain) == 0:
+                    return None
+                for confv in gamma.conflicts[(var,assignment[var])][variable]:
+                    if confv in Thisdomain:
+                        Thisdomain.remove(confv)
+                        if len(Thisdomain)<=0:
+                            return None
+                        thisNode = (variable,confv)
+                        if thisNode not in List:
+                            List.append(thisNode)
+    return List
 
 
 def arc_consistency(var: Optional[str], assignment: Assignment, gamma: CSP) -> Optional[Pruned]:
