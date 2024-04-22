@@ -77,9 +77,23 @@ def next_variable_md(assignment: Assignment, gamma: CSP) -> Optional[str]:
         remaining unassigned variables, we return None.
 
     """
+    mostcount = -1
+    weight = {}
     # *** YOUR CODE HERE ***
-    raise NotImplementedError("Error: MD heuristic not implemented yet!")
+    for var in sorted(gamma.variables):
+        if var not in assignment:
+            count = 0
+            for currentVar in gamma.neighbours[var]:
+                if currentVar not in assignment:
+                    count+=1
+            if count > mostcount:
+                mostcount = count
+            if count not in weight:
+                weight[count] = [var]
 
+    if mostcount == -1:
+        return None
+    return weight[mostcount][-1]
 
 def next_variable_mrv(assignment: Assignment, gamma: CSP) -> Optional[str]:
     """Implement the most constrained variable heuristic (MRV).
@@ -102,8 +116,27 @@ def next_variable_mrv(assignment: Assignment, gamma: CSP) -> Optional[str]:
         remaining unassigned variables, we return None.
 
     """
+    numbers = {}
     # *** YOUR CODE HERE ***
-    raise NotImplementedError("Error: MRV heuristic not implemented yet!")
+
+    for var in sorted(gamma.variables):
+        if var not in assignment:
+            numbers[var] = gamma.domains[var]
+
+    for vars in assignment:
+        for emptys in numbers:
+            if emptys in gamma.conflicts[(vars,assignment[vars])]:
+                for conf in gamma.conflicts[(vars,assignment[vars])][emptys]:
+                    if conf in numbers[emptys]:
+                        numbers[emptys].remove(conf)
+    sorted_d = dict(sorted(numbers.items(), key=lambda item: (len(item[1]), item[0])))
+    if not sorted_d:
+        return None
+    for var in sorted_d:
+        return var
+    #return numbers[maxnumber]
+
+
 
 
 def next_variable_md_mrv(assignment: Assignment, gamma: CSP) -> Optional[str]:
