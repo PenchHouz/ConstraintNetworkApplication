@@ -297,8 +297,23 @@ def value_ordering_lcvf(var: str, assignment: Assignment, gamma: CSP) -> List[st
 
     """
     # *** YOUR CODE HERE ***
-    raise NotImplementedError("Error: LCVF heuristic not implemented yet!")
+    dic = {}
+    for values in gamma.current_domains[var]:
+        dic[values] = 0
+        for vars in gamma.neighbours[var]:
+            if vars not in assignment:
+                neibordom = gamma.current_domains[vars].copy()
+                if vars in gamma.conflicts[(var, values)]:
+                    for val in gamma.conflicts[(var,values)][vars]:
+                        if val in neibordom:
+                            neibordom.remove(val)
+                dic[values]+= len(neibordom)
 
+    sorted_d = dict(sorted(dic.items(), key=lambda item: (-item[1],item[0])))
+    list = []
+    for i in sorted_d:
+        list.append(i)
+    return list
 
 # -------------------------------------------------------------------------------
 # Functions used by the system to select from the above heuristics for the search
