@@ -7,9 +7,9 @@ Date:    2022
 
 Student Details
 ---------------
-Student Name:
-Student Number:
-Date:
+Student Name: Zhiyuan Hou
+Student Number: U7709316
+Date: 24/4/2024
 """
 import argparse
 import os

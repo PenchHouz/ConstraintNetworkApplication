@@ -7,9 +7,9 @@ Date:    2022
 
 Student Details
 ---------------
-Student Name:
-Student Number:
-Date:
+Student Name: Zhiyuan Hou
+Student Number:U7709316
+Date:24/4/2024
 
 This is where you need to write your heuristics for variable selection and
 value ordering.
@@ -118,7 +118,7 @@ def next_variable_mrv(assignment: Assignment, gamma: CSP) -> Optional[str]:
     """
     numbers = {}
     # *** YOUR CODE HERE ***
-    for var in gamma.variables:
+    for var in sorted(gamma.variables):
         if var not in assignment:
             domain = gamma.domains[var].copy()
             for ass in assignment:
