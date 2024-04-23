@@ -16,6 +16,7 @@ import collections
 from typing import Callable, Dict, List, Optional, Tuple
 
 from csp import CSP
+from collections import deque
 
 Assignment = Dict[str, str]
 Pruned = List[Tuple[str, str]]
@@ -98,7 +99,93 @@ def arc_consistency(var: Optional[str], assignment: Assignment, gamma: CSP) -> O
 
     """
     # *** YOUR CODE HERE ***
-    raise NotImplementedError("AC-3 hasn't been implemented yet!")
+    M = deque()
+    pruned_list = []
+    Domains = {}
+    def Revise(v:str, u:str ,gamma:CSP,Assignment:assignment,vdomain,udomian=None) -> Optional[Pruned]:
+        pruned_list = []
+        Iter = vdomain.copy()
+        for vValue in vdomain:
+            if u in Assignment:
+                if vValue in gamma.conflicts[(u,Assignment[u])][v]:
+                    pruned_list.append((v,vValue))
+                    Iter.remove(vValue)
+                    if len(Iter) == 0:
+                        return None
+            else:
+                Conflict = True
+                for uValue in udomian:
+                    if uValue not in gamma.conflicts[(v,vValue)][u]:
+                        Conflict = False
+                        break
+                if Conflict:
+                    pruned_list.append((v,vValue))
+                    Iter.remove(vValue)
+                    if len(Iter) == 0:
+                        return None
+        return pruned_list
+    if not assignment:
+        for variable in sorted(gamma.variables, key = lambda var: len(gamma.current_domains[var])):
+            if variable in assignment:
+                Domains[variable] = [assignment[variable]]
+            else:
+                Domains[variable] = gamma.current_domains[variable].copy()
+            for neibor in gamma.neighbours[variable]:
+                if (neibor,variable) not in M:
+                    M.append((neibor,variable))
+        while M:
+            currentNode = M.pop()
+            currentPruned = Revise(currentNode[0],currentNode[1],gamma,assignment,Domains[currentNode[0]],Domains[currentNode[1]])
+            if currentPruned is not None:
+                if len(currentPruned) !=0:
+                    for v in currentPruned:
+                        pruned_list.append(v)
+                        Domains[v[0]].remove(v[1])
+                    for neibors in gamma.neighbours[currentNode[0]]:
+                        if (neibors,currentNode[0]) not in M:
+                            if neibors not in Domains:
+                                Domains[neibors] = gamma.current_domains[neibors].copy()
+                            M.append((neibors,currentNode[0]))
+                else:
+                    continue
+            else:
+                return None
+
+    else:
+
+        for vars in assignment:
+            for neibor in gamma.neighbours[vars]:
+                if neibor not in assignment:
+                    Domains[neibor] = gamma.current_domains[neibor].copy()
+                    if (neibor,vars) not in M:
+                        M.append((neibor,vars))
+            while M:
+                currentNode = M.pop()
+                if currentNode[1] not in assignment:
+                    currentPruned = Revise(currentNode[0],currentNode[1],gamma,assignment,Domains[currentNode[0]],Domains[currentNode[1]])
+                else:
+                    currentPruned = Revise(currentNode[0], currentNode[1], gamma, assignment, Domains[currentNode[0]])
+                if currentPruned is not None:
+                    if len(currentPruned) !=0:
+                        for v in currentPruned:
+                            pruned_list.append(v)
+                            Domains[v[0]].remove(v[1])
+                        for neibors in gamma.neighbours[currentNode[0]]:
+                            if neibors not in assignment:
+                                if (neibors,currentNode[0]) not in M:
+                                    if neibors not in Domains:
+                                        Domains[neibors] = gamma.current_domains[neibors].copy()
+                                    M.append((neibors,currentNode[0]))
+                    else:
+                        continue
+                else:
+                    return None
+    return pruned_list
+
+
+
+
+
 
 
 # -------------------------------------------------------------------------------
