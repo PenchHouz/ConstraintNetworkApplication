@@ -55,8 +55,93 @@ def main():
     input_path = args.input
     output_path = args.output
     variables, constraints = parse_nary_file(input_path)
+    NewVariable = {}
+    NewVariableCotains= {}
+    NewConstraints = {}
+    #for constraint in constraints:
+    for constraint in sorted(constraints, key=lambda constraint : len(constraint[0])):
+        NewVariableName = ",".join(constraint[0])
+        if NewVariableName in NewVariable:
+            Raname = True
+            while Raname:
+                NewVariableName+="*"
+                if NewVariableName not in NewVariable:
+                    Raname = False
+        NewVariable[NewVariableName] = constraint[1]
+        NewVariableCotains[NewVariableName] =constraint[0]
+    ForwardIndex = 0
+    BackwardIndex = 1
+    #if len(NewVariable)>1:
+    for V1 in NewVariable:
+        #if V1 in variables:
+            #continue
+        for V2 in NewVariable:
+            #if V2 in variables:
+                #continue
+    #while ForwardIndex<len(NewVariable)-1:
+        #while BackwardIndex<len(NewVariable):
+            #BackwardIndex+=1
+            #V1 = NewVariable[ForwardIndex]
+            #V2 = NewVariable[BackwardIndex]
+            if (V2, V1) in NewConstraints:
+                continue
+            if V1 != V2:
+                Position = []
+                Contains = []
+                i = 0
+                while i < len(NewVariableCotains[V1]):
+                    j = 0
+                    while j < len(NewVariableCotains[V2]):
+                        if NewVariableCotains[V1][i] == NewVariableCotains[V2][j]:
+                            Position.append((i, j, NewVariableCotains[V1][i]))
+                        j += 1
+                    i += 1
+                if len(Position)>0:
+                    #print(Position)
+                    NewConstraints[(V1, V2)] = []
+                    # Find Allowed Value
+                    for NewValueV1 in NewVariable[V1]:
+                        for NewValueV2 in NewVariable[V2]:
+                            Test = True
+                            for testIndex in Position:
+                                if NewValueV1[testIndex[0]] != NewValueV2[testIndex[1]]:
+                                    Test = False
+                                    break
+                            if Test:
+                                NewConstraints[(V1, V2)].append((NewValueV1, NewValueV2))
+                    #if not NewConstraints[(V1,v2)]
+            #ForwardIndex+=1
+            #BackwardIndex = ForwardIndex+1
+    with open(output_path, 'w') as file:
+        for variable in NewVariable:
+            file.write("var "+variable+" :")
+            domain=""
+            for value in NewVariable[variable]:
+                domain+=" "
+                domain += str(value)
+            file.write(domain+"\n")
+        if NewConstraints:
+            for con in NewConstraints:
+                file.write("con "+" ".join(con))
+                v = ""
+                for value in NewConstraints[con]:
+                    v += " : "
+                    v += " ".join(map(str,value))
 
-    # *** YOUR CODE HERE ***
+                if not NewConstraints[con]:
+                    v +=" :"
+                file.write(v+"\n")
+        #file.write(str(NewVariableCotains)+"\n")
+        #file.write(str(constraints)+"\n")
+        #file.write(str(NewVariableCotains))
+        file.close()
+
+
+
+
+
+
+
 
 
 # -----------------------------------------------------------------------------
