@@ -61,6 +61,7 @@ def main():
     #for constraint in constraints:
     for constraint in sorted(constraints, key=lambda constraint : len(constraint[0])):
         NewVariableName = ",".join(constraint[0])
+        #NewVariableName = constraint[0]
         if NewVariableName in NewVariable:
             Raname = True
             while Raname:
@@ -69,6 +70,14 @@ def main():
                     Raname = False
         NewVariable[NewVariableName] = constraint[1]
         NewVariableCotains[NewVariableName] =constraint[0]
+    for variable in variables:
+        newli = []
+        for value in variables[variable]:
+            newli.append((value,))
+        NewVariable[variable] = newli
+        NewVariableCotains[variable] = (variable,)
+
+    #print(NewVariableCotains)
     ForwardIndex = 0
     BackwardIndex = 1
     #if len(NewVariable)>1:
@@ -104,11 +113,18 @@ def main():
                         for NewValueV2 in NewVariable[V2]:
                             Test = True
                             for testIndex in Position:
-                                if NewValueV1[testIndex[0]] != NewValueV2[testIndex[1]]:
-                                    Test = False
-                                    break
+                                values1 = NewValueV1[testIndex[0]]
+                                values2 = NewValueV2[testIndex[1]]
+                                for i in range(len(values1)):
+                                    if values1[i]!=values2[i]:
+                                        Test = False
+                                        break
+                                #if NewValueV1[testIndex[0]] != NewValueV2[testIndex[1]]:
+                                #    Test = False
+                                #    break
                             if Test:
-                                NewConstraints[(V1, V2)].append((NewValueV1, NewValueV2))
+                                NewConstraints[(V1, V2)].append((NewValueV1,NewValueV2))
+                                #NewConstraints[(V1, V2)].append("("+str(NewValueV1).replace(" ","")+","+str(NewValueV2).replace(" ","")+")")
                     #if not NewConstraints[(V1,v2)]
             #ForwardIndex+=1
             #BackwardIndex = ForwardIndex+1
@@ -118,16 +134,18 @@ def main():
             domain=""
             for value in NewVariable[variable]:
                 domain+=" "
-                domain += str(value)
+                domain+= str(value).replace(" ","")
             file.write(domain+"\n")
         if NewConstraints:
             for con in NewConstraints:
                 file.write("con "+" ".join(con))
                 v = ""
                 for value in NewConstraints[con]:
-                    v += " : "
-                    v += " ".join(map(str,value))
-
+                    v += " :"
+                    for vs in value:
+                        v+=" "
+                        v+=str(vs).replace(" ","")
+                    #v += str(value).replace(" ","")
                 if not NewConstraints[con]:
                     v +=" :"
                 file.write(v+"\n")
